@@ -7,8 +7,8 @@
 export type V3 = [number, number, number];
 export type Caixa = { min: V3; max: V3 };
 
-export const TIPOS_VISTA_DENTRO = ['tela', 'cortica', 'estante'] as const;
-export const TIPOS_VISTA_PAINEL = ['porta-retrato', 'caderno', 'caixa', 'tecido', 'carta'] as const;
+export const TIPOS_VISTA_DENTRO = ['tela'] as const;
+export const TIPOS_VISTA_PAINEL = ['porta-retrato', 'cortica', 'estante', 'caderno', 'caixa', 'tecido', 'carta'] as const;
 export type TipoVista = (typeof TIPOS_VISTA_DENTRO)[number] | (typeof TIPOS_VISTA_PAINEL)[number];
 
 /** Objetos clicáveis. Cada id também é a chave em textos.<lang>.json > quarto.objetos. */
@@ -28,7 +28,7 @@ export interface ObjetoQuarto {
   caixa: Caixa;
   /** Câmera do objeto: alvo (lookAt), azimute a partir de +z (positivo para +x) e elevação, em graus. A distância é calculada. */
   foco: { alvo: V3; az: number; el: number; margem?: number };
-  /** Só nas vistas "dentro" (01, 03, 06): retângulo plano (em z) que a moldura HTML cobre. */
+  /** Só nas vistas "dentro" (03, monitor): retângulo plano (em z) que a moldura HTML cobre. */
   janela?: Caixa;
   /** Moldura alvo da vista "dentro" (em vw, px, dvh). */
   preencher?: { lVw: number; lMax: number; aVh: number; aMenos: number; aMax: number };

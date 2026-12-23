@@ -1,5 +1,5 @@
 ---
-/** 05 · A caixa de ferramentas · Habilidades (#habilidades). O nível é texto, no cabeçalho do grupo. */
+/** 05 · A mochila · Habilidades (#habilidades). O nível é texto, no cabeçalho do grupo. */
 import DualLabel from '../ui/DualLabel.astro';
 import Chip from '../ui/Chip.astro';
 import { getTextos } from '../../lib/textos';
@@ -26,9 +26,11 @@ const exemplo = h.grupos.flatMap((g) => g.itens).find((i) => i.contextoReal);
     {h.nota && <p class="nota-hab">{h.nota}</p>}
     <div class="grupos">
       {
-        h.grupos.map((g) => (
+        h.grupos.map((g) => {
+          const [nome, nivel] = g.nome.split(' · ');
+          return (
           <div class={`grupo grupo-${g.id}`}>
-            <h3>{g.nome}</h3>
+            <h3>{nome}{nivel && <span class="nivel"> · {nivel}</span>}</h3>
             <ul class="skills">
               {g.itens.map((i) => (
                 <li class="skill">
@@ -38,7 +40,8 @@ const exemplo = h.grupos.flatMap((g) => g.itens).find((i) => i.contextoReal);
               ))}
             </ul>
           </div>
-        ))
+          );
+        })
       }
     </div>
     <div class="como-trabalho">

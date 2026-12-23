@@ -1,7 +1,7 @@
 /**
  * Geometria (px, no palco) da moldura HTML de cada vista (docs/design.md 13.5.2 e 13.8.4).
- * - Painel (02, 04, 05, 07, 08): `min(56vw, 760px)` no lado da config, de y 64 a A − 8.
- * - Dentro (01, 03, 06): a moldura cobre a `janela` projetada pela cena, com o mínimo de legibilidade (560 × 360) e limitada à tela.
+ * - Painel (todas menos a 03): `min(56vw, 760px)` no lado da config, de y 64 a A − 8.
+ * - Dentro (03, monitor): a moldura cobre a `janela` projetada pela cena, com o mínimo de legibilidade (560 × 360) e limitada à tela.
  * Sem a cena (carregando, falha ou modo recrutador), usa a moldura alvo da config (`preencher`) no lugar da projeção.
  */
 import { BARRA, compacto, molduraDentro, painelVista } from '../cena/areas';

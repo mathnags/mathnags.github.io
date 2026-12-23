@@ -153,54 +153,56 @@
   #vista .ficha-col { gap: var(--space-3); }
   #vista .ficha-h3 { margin: 0; padding: var(--space-5) var(--space-5) 0; font: 700 var(--fs-h3) / var(--lh-h3) var(--ff-display); }
 
-  /* cortiça (mural) */
+  /* mural: cortiça com um crachá por empresa, nas cores dos três crachás da cena */
   #vista[data-vista='cortica'] .vista-moldura {
-    padding: 12px;
     background: var(--room-cork);
     border: 10px solid var(--room-wood);
   }
 
-  #vista[data-vista='cortica'] .vista-miolo { background: transparent; }
+  #vista[data-vista='cortica'] .vista-miolo { background: transparent; border-radius: 0; }
+  #vista[data-vista='cortica'] .secao-in { padding: 14px var(--space-4) var(--space-5); }
 
-  #vista[data-vista='cortica'] .linha-tempo {
-    display: grid;
-    gap: var(--space-5);
-    padding: 6px;
-  }
+  #vista .linha-tempo { gap: 30px var(--space-4); padding-top: 14px; }
 
-  @container (min-width: 640px) {
-    #vista[data-vista='cortica'] .linha-tempo { grid-template-columns: 1fr 1fr; }
-    #vista[data-vista='cortica'] .linha-tempo > .exp:first-child { grid-column: 1 / -1; }
+  @container (min-width: 600px) {
+    #vista .linha-tempo { grid-template-columns: 1fr 1fr; }
+    #vista .linha-tempo > .exp:first-child { grid-column: 1 / -1; }
   }
 
   #vista .exp {
-    display: grid;
+    --cor-cracha: #2b5597;
     gap: var(--space-2);
-    padding: 20px;
+    align-content: start;
+    padding: 0 18px 18px;
+    background: var(--paper-bg);
     border: 0;
-    border-radius: var(--radius-xs);
+    border-radius: 12px;
     box-shadow: var(--shadow-1);
   }
 
+  #vista .exp:nth-child(2) { --cor-cracha: #a8322b; }
+  #vista .exp:nth-child(3) { --cor-cracha: #3c6a60; }
   #vista .exp::before { display: none; }
+
+  /* Faixa do crachá com o furo; a fita sobe dele até a tachinha. */
+  #vista .exp h3 {
+    margin: 0 -18px var(--space-2);
+    padding: 26px 18px 10px;
+    background: radial-gradient(#0003 0 0) center 10px / 44px 8px no-repeat, var(--cor-cracha);
+    border-radius: 12px 12px 0 0;
+    color: #fff;
+  }
 
   #vista .exp .tachinha {
     position: absolute;
-    top: -6px;
-    left: 50%;
+    top: -20px;
+    left: calc(50% - 8px);
     display: block;
-    width: 12px;
-    height: 12px;
-    margin-left: -6px;
-    border-radius: var(--radius-full);
-    background: var(--bulb-on);
-  }
-
-  #vista .exp:nth-child(odd) { transform: rotate(-0.6deg); }
-  #vista .exp:nth-child(even) { transform: rotate(0.6deg); }
-
-  @media (prefers-reduced-motion: reduce) {
-    #vista .exp:nth-child(n) { transform: none; }
+    width: 16px;
+    height: 36px;
+    background: radial-gradient(circle at 8px 7px, var(--bulb-on) 0 6px, transparent 6.5px), var(--cor-cracha);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
   }
 
   /* estante */
@@ -238,115 +240,223 @@
     border-radius: var(--radius-xs);
   }
 
+  /* Cada curso é um livro deitado na pilha: lombada na cor do grupo, com os dois filetes. */
+  #vista .livros { gap: 5px; }
+
   #vista .livro {
-    position: relative;
-    margin-left: var(--desl);
-    padding: var(--space-3) var(--space-4);
-    min-height: 44px;
-    border: 2px solid var(--cor-livro, var(--border-strong));
-    border-radius: var(--radius-xs);
+    margin: 0 calc(16px - var(--desl)) 0 var(--desl);
+    padding: 10px 40px;
+    background:
+      linear-gradient(to right, transparent 16px, #e8c989 16px 18px, transparent 18px 22px, #e8c989 22px 24px, transparent 24px calc(100% - 24px), #e8c989 calc(100% - 24px) calc(100% - 22px), transparent calc(100% - 22px) calc(100% - 18px), #e8c989 calc(100% - 18px) calc(100% - 16px), transparent calc(100% - 16px)),
+      linear-gradient(rgb(255 255 255 / 0.14), transparent 30%, rgb(0 0 0 / 0.18)),
+      var(--cor-livro);
+    border-radius: 3px;
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
+    color: #fffaf0;
   }
 
-  /* Cor do grupo na borda inteira (sem barra lateral). */
-  #vista .livro-ia { --cor-livro: var(--room-fabric); }
-  #vista .livro-formacao { --cor-livro: var(--room-wood); }
-  #vista .livro-cert { --cor-livro: var(--fan-blue); }
+  #vista .livro-meta { color: inherit; }
+  #vista .livro-ia { --cor-livro: #2c5a55; }
+  #vista .livro-formacao { --cor-livro: #7b3328; }
+  #vista .livro-cert { --cor-livro: #2b4a80; }
 
   @media (prefers-reduced-motion: reduce) {
-    #vista .livro { margin-left: 0; }
+    #vista .livro { margin-inline: 0; }
   }
 
-  /* porta-retrato */
+  /* porta-retrato: moldura de madeira com o passe-partout chanfrado em volta do texto */
   #vista[data-vista='porta-retrato'] .vista-moldura {
+    padding: 14px;
     background: var(--paper-bg);
     border: 14px solid var(--room-wood);
+    border-radius: 4px;
   }
 
-  #vista[data-vista='porta-retrato'] .sobre-papel { border: 0; box-shadow: none; }
+  #vista[data-vista='porta-retrato'] .vista-miolo { border-radius: 0; box-shadow: 0 0 0 1px var(--border); }
+  #vista[data-vista='porta-retrato'] .sobre-papel { max-width: none; padding: 0; border: 0; box-shadow: none; }
 
-  /* caderno: margem vermelha e pauta de 28 px alinhadas ao texto */
-  #vista[data-vista='caderno'] .vista-miolo {
-    line-height: 28px;
-    background-image:
-      linear-gradient(to right, transparent 36px, var(--fan-red) 36px 38px, transparent 38px),
-      repeating-linear-gradient(to bottom, transparent 0 27px, color-mix(in srgb, var(--room-wood) 22%, transparent) 27px 28px);
-    background-attachment: local;
+  #vista[data-vista='porta-retrato'] .dados {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    padding-block: var(--space-4);
+    border-block: 1px solid var(--border);
   }
 
-  #vista[data-vista='caderno'] .secao-in { padding-left: 52px; }
+  /* caderno: aberto, um projeto por página; pauta de 28 px alinhada ao texto e capa escura em volta */
+  #vista[data-vista='caderno'] .vista-moldura {
+    background: var(--paper-bg);
+    border: 8px solid #23272f;
+    border-radius: 10px;
+  }
+
+  #vista[data-vista='caderno'] .vista-miolo { border-radius: 3px; line-height: 28px; }
+  #vista[data-vista='caderno'] .secao-in { padding: 0; }
 
   #vista[data-vista='caderno'] .cards {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 0;
   }
 
   #vista[data-vista='caderno'] .card {
     gap: 0;
-    padding: 0;
-    background: none;
+    padding: 28px 24px 56px 48px;
+    background:
+      linear-gradient(to right, transparent 34px, color-mix(in srgb, var(--fan-red) 60%, transparent) 34px 35px, transparent 35px),
+      repeating-linear-gradient(to bottom, transparent 0 27px, color-mix(in srgb, var(--room-wood) 26%, transparent) 27px 28px);
     border: 0;
+    border-radius: 0;
     box-shadow: none;
   }
 
-  #vista[data-vista='caderno'] .card h3 { line-height: 28px; }
+  #vista[data-vista='caderno'] .card h3 { line-height: 56px; font-size: 1.75rem; }
+  #vista[data-vista='caderno'] .card .chips { margin-top: 28px; }
 
-  /* caixa de ferramentas */
-  #vista[data-vista='caixa'] .vista-moldura {
-    padding-top: 16px;
-    /* Tampa da caixa desenhada como fundo (sem borda grossa no cartão arredondado). */
-    background: linear-gradient(var(--room-metal) 0 16px, transparent 16px) top / 100% 16px no-repeat, var(--surface-2);
-    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  @container (min-width: 560px) {
+    #vista[data-vista='caderno'] .cards { grid-template-columns: 1fr 1fr; min-height: 448px; }
+
+    /* Dobra do meio */
+    #vista[data-vista='caderno'] .card:nth-child(odd) { box-shadow: inset -26px 0 26px -22px rgb(0 0 0 / 0.35); }
+    #vista[data-vista='caderno'] .card:nth-child(even) { box-shadow: inset 26px 0 26px -22px rgb(0 0 0 / 0.35); }
   }
 
-  #vista[data-vista='caixa'] .vista-miolo { background: transparent; }
+  /* mochila: cada grupo é um bolso (zíper em cima, costura em volta) e cada habilidade, uma etiqueta igual às da mochila 3D */
+  #vista[data-vista='caixa'] {
+    --bolso: #1f4c52;
+    --bolso-texto: #f3efe6;
+    --etiqueta: #fffdf7;
+    --etiqueta-real: #e8813a;
+  }
 
-  #vista[data-vista='caixa'] .grupos {
-    gap: 0;
-    background: var(--border-strong);
-    border: 2px solid var(--border-strong);
+  #vista[data-vista='caixa'] .grupos { grid-template-columns: 1fr; }
+
+  @container (min-width: 560px) {
+    #vista[data-vista='caixa'] .grupos { grid-template-columns: 1fr 1fr; }
+    #vista[data-vista='caixa'] .grupo-dados-bi,
+    #vista[data-vista='caixa'] .grupo-web { grid-column: 1 / -1; }
+    #vista[data-vista='caixa'] .grupo-dados-bi .skills { grid-template-columns: 1fr 1fr; }
+    #vista[data-vista='caixa'] .grupo-web .skills { display: flex; flex-wrap: wrap; }
   }
 
   #vista[data-vista='caixa'] .grupo {
+    position: relative;
     gap: var(--space-3);
-    background: var(--surface-2);
+    padding: 34px 22px 22px;
+    background: linear-gradient(rgb(255 255 255 / 0.07), transparent 45%), var(--bolso);
     border: 0;
-    border-radius: 0;
-    outline: 1px solid var(--border-strong);
+    border-radius: 14px 14px 26px 26px;
+    box-shadow: var(--shadow-1);
+    color: var(--bolso-texto);
   }
 
-  /* tecido (lenço, bola, headset, estojos) */
-  #vista[data-vista='tecido'] .vista-moldura {
-    padding-top: 28px;
-    /* Faixa do lenço desenhada como fundo (sem borda grossa no cartão arredondado). */
-    background: linear-gradient(var(--room-fabric) 0 28px, transparent 28px) top / 100% 28px no-repeat, var(--bg);
-    border-radius: 0 0 var(--radius-md) var(--radius-md);
-  }
-
-  #vista[data-vista='tecido'] .vista-moldura::before {
+  /* Costura */
+  #vista[data-vista='caixa'] .grupo::before {
     content: '';
     position: absolute;
-    top: 26px;
-    left: var(--space-5);
-    width: 44px;
-    height: 22px;
-    background: var(--room-fabric);
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    inset: 7px;
+    border: 1.5px dashed rgb(255 255 255 / 0.28);
+    border-radius: 9px 9px 20px 20px;
+    pointer-events: none;
   }
 
-  #vista[data-vista='tecido'] .vista-miolo { background: transparent; }
+  /* Zíper: trilho de dentes com o puxador à direita */
+  #vista[data-vista='caixa'] .grupo::after {
+    content: '';
+    position: absolute;
+    top: 17px;
+    left: 22px;
+    right: 22px;
+    height: 7px;
+    background:
+      linear-gradient(#e9e4d8 0 0) right 18px center / 9px 100% no-repeat,
+      repeating-linear-gradient(to right, #b9bec2 0 3px, #16363a 3px 5px) center / 100% 4px no-repeat;
+    border-radius: 2px;
+  }
 
-  /* carta (contato): cartão de papel liso, como as outras vistas */
-  #vista[data-vista='carta'] .vista-moldura { background: var(--room-paper); }
+  #vista[data-vista='caixa'] .grupo h3 { color: inherit; }
+  #vista[data-vista='caixa'] .nivel { font: 500 var(--fs-small) / 1.3 var(--ff-text); }
+  #vista[data-vista='caixa'] .skill { align-content: start; }
+  #vista[data-vista='caixa'] .detalhe { flex-basis: 100%; color: inherit; }
 
-  /* Desktop: o cartão tem a altura do conteúdo e fica centrado na faixa do painel (sem metade vazia). */
+  #vista[data-vista='caixa'] .chip {
+    background: var(--etiqueta);
+    border: 0;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  }
+
+  #vista[data-vista='caixa'] .chip-nome { color: #15171c; }
+
+  #vista[data-vista='caixa'] .chip-ctx {
+    background: var(--etiqueta-real);
+    border: 0;
+    color: #15171c;
+  }
+
+  /* lenço: a barra dele em volta do painel, amarela com as duas linhas marrons */
+  #vista[data-vista='tecido'] .vista-moldura {
+    --pano: #e3ae2f;
+    --linha: #6b4423;
+    padding: 22px;
+    background: var(--bg);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 5px var(--pano), inset 0 0 0 9px var(--linha), inset 0 0 0 13px var(--pano), inset 0 0 0 17px var(--linha), inset 0 0 0 22px var(--pano), var(--shadow-panel);
+  }
+
+  #vista[data-vista='tecido'] .vista-miolo { background: transparent; border-radius: 0; }
+
+  #vista .cards-alem { grid-template-rows: auto 1fr; }
+
+  /* celular: a conversa na tela, com o botão como resposta */
+  #vista[data-vista='carta'] .vista-moldura { background: color-mix(in srgb, var(--paper-bg) 90%, #4a3a20); }
+
+  /* Desktop: painel com a altura do conteúdo, centrado na faixa (sem metade vazia). */
   @media (min-width: 768px) and (min-aspect-ratio: 13/10) {
-    #vista[data-vista='carta'] .vista-moldura {
+    #vista:is([data-vista='carta'], [data-vista='caderno'], [data-vista='tecido']) .vista-moldura {
       bottom: calc(100% - var(--my) - var(--mh));
       height: fit-content;
       max-height: var(--mh);
       margin-block: auto;
     }
+
+    #vista[data-vista='carta'] .vista-moldura {
+      left: calc(var(--mx) + (var(--mw) - min(400px, var(--mw))) / 2);
+      width: min(400px, var(--mw));
+      min-height: min(620px, var(--mh));
+      padding: 44px 0 28px;
+      border: 10px solid #1b1e26;
+      border-radius: 44px;
+    }
+
+    /* Ilha da câmera */
+    #vista[data-vista='carta'] .vista-moldura::before {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: calc(50% - 40px);
+      width: 80px;
+      height: 20px;
+      background: #1b1e26;
+      border-radius: 10px;
+    }
   }
+
+  #vista[data-vista='carta'] .vista-miolo { background: transparent; border-radius: 0; }
+  #vista .secao-contato { background: none; }
+  #vista[data-vista='carta'] .secao-in { padding: var(--space-4); }
+
+  #vista .carta { gap: var(--space-3); padding: 0; background: none; color: var(--text); }
+
+  #vista .carta > :is(h3, p:not(.assinatura)) {
+    width: fit-content;
+    max-width: 88%;
+    padding: 12px 16px;
+    background: var(--paper-bg);
+    border-radius: 18px 18px 18px 5px;
+    box-shadow: var(--shadow-1);
+  }
+
+  #vista .carta h3 { font-size: 1.5rem; }
+  #vista .carta-acoes { justify-content: end; margin-top: var(--space-3); }
+  #vista .carta-acoes .cta { border-radius: 18px 18px 5px; }
+  #vista .assinatura { color: inherit; font: 500 var(--fs-small) / 1.3 var(--ff-text); }
 
   #vista[data-vista='carta'] .carta { border: 0; box-shadow: none; max-width: none; }
 
@@ -400,11 +510,11 @@
     }
 
     #vista[data-vista='tela'] .vista-moldura { padding: 0; background: var(--surface); }
-    #vista[data-vista='cortica'] .vista-moldura { padding: 8px; border-width: 8px; }
+    #vista[data-vista='cortica'] .vista-moldura { border-width: 8px; }
     #vista[data-vista='estante'] .vista-moldura { border-inline-width: 8px; padding: 0 4px; }
-    #vista[data-vista='porta-retrato'] .vista-moldura { border-width: 8px; }
+    #vista[data-vista='porta-retrato'] .vista-moldura { padding: 6px; border-width: 8px; }
     #vista .secao-in { padding: var(--space-4); }
-    #vista[data-vista='caderno'] .secao-in { padding-left: 52px; }
+    #vista[data-vista='caderno'] .secao-in { padding: 0; }
     #vista .atalhos { display: flex; }
 
     /* Com a cena pronta: a vista vira uma folha na base (70svh); os 30% de cima mostram o objeto enquadrado. */

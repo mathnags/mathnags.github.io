@@ -786,7 +786,7 @@ main:focus {
   html[data-modo='quarto'] .so-icones {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(2, 112px);
+    grid-template-columns: repeat(2, 168px);
     gap: var(--space-3);
     margin: 0;
     padding: 0;
@@ -801,7 +801,7 @@ main:focus {
     gap: 4px;
     width: 100%;
     min-height: 88px;
-    padding: var(--space-2);
+    padding: var(--space-2) 2px;
     background: none;
     border: 0;
     border-radius: var(--radius-sm);
@@ -858,7 +858,7 @@ main:focus {
 
   html[data-modo='quarto'] .so-arquivo[data-aberto] {
     position: absolute;
-    inset: 5% 4% 6% 272px;
+    inset: 5% 3% 6% 384px;
     display: flex;
     flex-direction: column;
     gap: 0;
