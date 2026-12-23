@@ -123,6 +123,10 @@ export async function carregarCena(): Promise<void> {
         for (const a of marcadoresDoPalco()) a.toggleAttribute('data-hover', a.dataset.objeto === id);
       },
       aoClicar: (id) => marcadoresDoPalco().find((a) => a.dataset.objeto === id)?.click(),
+      aoProgresso: (p) => {
+        html.style.setProperty('--progresso', p.toFixed(3));
+        for (const el of palco.querySelectorAll('[data-progresso]')) el.textContent = `${Math.round(p * 100)}%`;
+      },
       aoFalha: (motivo) => {
         if (motivo === 'lento') cairNoRecrutador(document.getElementById('status-modo')?.dataset.semWebgl ?? '');
         else {

@@ -68,13 +68,13 @@ export class Projecao {
       if (an.tipo === 'comece') {
         const c = this.cantos.get(an.relativoA ?? '');
         if (!c) continue;
-        const tx = c[0] + (an.dx ?? 0);
+        const tx = Math.max(12, c[0] + (an.dx ?? 0));
         const ty = c[1] + (an.dy ?? 0);
         an.el.style.left = `${tx.toFixed(1)}px`;
         an.el.style.top = `${ty.toFixed(1)}px`;
         x1 = tx + w * 0.7;
         y1 = ty + h + 2;
-        x2 = c[0] + 40; // desce pelo lado direito do monitor vertical e chega na tela do horizontal
+        x2 = c[0] + 8; // chega pelo alto do objeto
         y2 = c[1] - 2;
         curva = 0.3;
       } else {

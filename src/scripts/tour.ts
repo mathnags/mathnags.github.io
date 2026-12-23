@@ -23,9 +23,9 @@ let rodada = 0;
 
 export const passoAtual = () => passo;
 
-/** Posiciona o SO sobre a tela 3D do monitor (a mesma geometria da vista do 01). */
+/** Posiciona o SO sobre a tela 3D do monitor (a mesma geometria da vista do monitor). */
 function posicionarEmbutido() {
-  const m = principais[0];
+  const m = principais.find((o) => o.id === 'monitor')!;
   const g = moldura(m, html.clientWidth, html.clientHeight);
   embutido.style.cssText = `left:${Math.round(g.x)}px;top:${Math.round(g.y)}px;width:${Math.round(g.l)}px;height:${Math.round(g.a)}px`;
 }

@@ -2158,3 +2158,15 @@ Resumo do que vale hoje. Onde divergir das seções 11 a 13, esta seção preval
 - **Luminária** passou para o canto direito do tampo (`LUMINARIA` em `luzes.ts`; spot e halo seguem a cabeça).
 - **Headset branco** (base retangular, duas hastes, sela, conchas, aros cinza-metal, almofadas, microfone), **cadeira ergonômica** (encosto e assento de tela, apoio de cabeça, braços em T, base estrela cromada) e **monstera** (folhas recortadas por textura com alfa, dois tons, vaso terracota), tudo com primitivas próprias, sem marcas.
 - **Quadro da parede esquerda:** "A Grande Onda de Kanagawa", Hokusai, c. 1831, **domínio público** (Wikimedia Commons, arquivo `Great_Wave_off_Kanagawa2.jpg`). Salvo reduzido em `public/img/kanagawa.jpg` (512 × 350, ~35 KB) e carregado com `TextureLoader` quando a cena monta; se falhar ou passar de 4 s, o quadro fica em papel liso. É a **única imagem da cena** (orçamento: 60 KB, conferido por `scripts/medir-cena.mjs`). O pôster vermelho e azul com teia foi removido.
+
+### 13.16 Quarto realista (prevalece sobre 13.2, 13.3, 13.7 e 13.10 onde conflitar)
+
+- **Modelagem no Blender**, não em código: `blender/quarto.py` e `blender/resto.py`, com as mesmas coordenadas do site. Texturas CC0 em `blender/local/` (fora do git).
+- **Luz gravada**: `blender/assar.py` simplifica a malha, descarta o que a câmera nunca vê e grava cor e luz em duas texturas (paredes e piso; objetos), de dia e de noite. O site não calcula luz nem sombra: `src/cena/modelo.ts` só mostra a textura e mistura as duas na troca de tema.
+- **Ao vivo** (`src/cena/vivo.ts`): telas do monitor e do celular, relógio de São Paulo, vapor, cursor e vista da janela.
+- **Download**: malha + luz do tema em uso; o outro tema chega na primeira troca. Limites conferidos por `scripts/medir-cena.mjs`: 15 MB no computador (texturas de 4096 px) e 5 MB no celular (2048 px). A barra de carregamento mostra os bytes baixados.
+- **Ordem dos capítulos**: Sobre, Projetos, Vértice, Experiência, Habilidades, Formação, Além, Contato.
+- **Mudar um móvel** pede refazer: `preparar`, `assar` (4 gravações, de 2 a 5 min cada numa RTX 4060), `cidade` se a vista mudar, e `bash blender/publicar.sh`. Depois, conferir as caixas em `src/config/quarto.ts` (`tests/modelo.test.ts` avisa se saírem do lugar).
+- **Vista da janela**: "Vista de São Paulo - azul", CC0, Wikimedia Commons; a versão noturna é derivada dela por `blender/cidade-noite.mjs`.
+- **Nome na parede**: centralizado (âncora no meio do topo do bloco), em Pixelify Sans 700, usada só ali (OFL, ~8 KB).
+- **Tela do monitor**: a área de trabalho do SO, com os mesmos ícones do HTML, hora de São Paulo e papel de parede em pixel art próprio (`scripts/papel-parede.mjs`, dia e noite). A linha da carreira saiu da tela 3D e do SO.

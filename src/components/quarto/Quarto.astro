@@ -98,9 +98,9 @@ const [anotComece, anotRole] = quarto.anotacoes;
       </p>
     </div>
 
-    <!-- Enquanto a cena carrega (visitas seguintes à intro): pílula de status com barra indeterminada. -->
+    <!-- Enquanto a cena carrega (visitas seguintes à intro): pílula de status com a porcentagem baixada. -->
     <div class="carregando" role="status" data-texto={t.quarto.carregando}>
-      <span class="carregando-txt"></span>
+      <span class="carregando-linha"><span class="carregando-txt"></span> <span data-progresso aria-hidden="true"></span></span>
       <span class="carregando-barra" aria-hidden="true"></span>
     </div>
 
@@ -124,7 +124,7 @@ const [anotComece, anotRole] = quarto.anotacoes;
             ))
           }
           <div class="intro-exec">
-            <span class="intro-trilho"></span><span class="intro-exec-txt">{t.intro.executando}</span>
+            <span class="intro-trilho"></span><span class="intro-exec-txt">{t.intro.executando} <span data-progresso></span></span>
           </div>
           <p class="intro-resultado">&#10003; {t.intro.resultado}</p>
         </div>
@@ -155,7 +155,7 @@ const [anotComece, anotRole] = quarto.anotacoes;
               <span class="cartao-nome">{txt.tema} · {txt.comum}</span>
             </p>
             <p class="cartao-texto">{resumo.resumo}</p>
-            {i === 0 && <p class="cartao-fim">{t.tour.vertice.fim}</p>}
+            {o.id === 'monitor' && <p class="cartao-fim">{t.tour.vertice.fim}</p>}
             <a class="cta cta-primario tour-abrir" href={`#${o.destino}`} data-objeto={o.id} data-cap={o.capitulo}>
               <span>{t.tour.abrir}</span><span class="sr-only">: {txt.comum}</span>
             </a>

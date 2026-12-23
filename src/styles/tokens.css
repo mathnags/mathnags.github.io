@@ -46,6 +46,7 @@
   --hud-bg: rgb(255 255 255 / 0.82);
   --hud-borda: rgb(21 23 28 / 0.12);
   --halo: #ffffff;
+  --so-papel: url('../assets/quarto/papel-dia.png');
   --postit: #fff1b8;
 
   /* 2.5 Sombras (chapadas) */
@@ -135,6 +136,7 @@
   --hud-bg: rgb(18 20 26 / 0.88);
   --hud-borda: rgb(236 232 223 / 0.14);
   --halo: #12141a;
+  --so-papel: url('../assets/quarto/papel-noite.png');
   --postit: #e8d98f;
   --room-wall-shade: #191c28;
   --room-wood: #4e3a2b;
@@ -174,6 +176,7 @@
     --hud-bg: rgb(18 20 26 / 0.88);
     --hud-borda: rgb(236 232 223 / 0.14);
     --halo: #12141a;
+    --so-papel: url('../assets/quarto/papel-noite.png');
     --postit: #e8d98f;
       --room-wall-shade: #191c28;
     --room-wood: #4e3a2b;

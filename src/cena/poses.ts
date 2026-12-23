@@ -24,8 +24,8 @@ export interface Enquadramento {
 }
 
 export function enquadramento(cfg: CfgCliente, ctx: Ctx, L: number, A: number): Enquadramento {
-  // O passo 9 do tour é a pose do 01 (SO embutido na tela do monitor).
-  if (ctx.k === 'tour' && ctx.n >= 9) ctx = { k: 'vista', id: cfg.objetos[0].id };
+  // O passo 9 do tour é a pose da vista do monitor (SO embutido na tela do monitor).
+  if (ctx.k === 'tour' && ctx.n >= 9) ctx = { k: 'vista', id: 'monitor' };
   if (ctx.k === 'geral' || (ctx.k === 'tour' && ctx.n <= 0)) {
     const g = geralDe(cfg, L, A);
     return { caixa: caixaDe(g.caixa), alvo: new Vector3(...g.alvo), dir: direcao(g.az, g.el), livre: areaGeral(L, A), margem: g.margem };

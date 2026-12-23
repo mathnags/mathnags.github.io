@@ -88,7 +88,7 @@
       "monitor": { "tema": "O monitor", "comum": "Projeto Vértice", "legenda": "O que estou construindo agora." },
       "porta-retrato": { "tema": "O porta-retrato", "comum": "Sobre mim", "legenda": "Quem eu sou e de onde vim." },
       "mural": { "tema": "O mural", "comum": "Experiência", "legenda": "Onde trabalhei: KPMG, Salesforce e Cushman & Wakefield." },
-      "caderno": { "tema": "O caderno", "comum": "Outros projetos", "legenda": "Projetos acadêmicos feitos na FIAP." },
+      "caderno": { "tema": "O caderno", "comum": "Projetos acadêmicos", "legenda": "Projetos acadêmicos feitos na FIAP." },
       "caixa": { "tema": "A mochila", "comum": "Habilidades", "legenda": "O que eu uso, com o nível de cada coisa." },
       "estante": { "tema": "A estante", "comum": "Formação e certificações", "legenda": "O que estudei e o que estou estudando agora." },
       "lenco": { "tema": "O lenço", "comum": "Além do trabalho", "legenda": "Escotismo, vôlei e games." },
@@ -341,7 +341,7 @@
       "lombadaExtra": "Homem-Aranha",
       "filmes": "Também sou fã do Homem-Aranha, nos filmes e nos jogos.",
       "origemVertice": "Organizei e joguei campeonatos entre amigos. Foi daí que nasceu o Vértice: antes de virar código, era um problema que eu resolvia na mão.",
-      "linkVertice": "01 · Projeto Vértice"
+      "linkVertice": "03 · Projeto Vértice"
     },
     "volei": {
       "tema": "A bola",

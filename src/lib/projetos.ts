@@ -3,8 +3,8 @@
  *
  * Regras (docs/arquitetura.md, seção 4.3):
  * - Ordem: content/projetos/_ordem.json > ordem. Projetos fora da lista vão para o fim, por título.
- * - Destaque: campo "destaque" do frontmatter. É o conteúdo do monitor (01) e usa textos.<lang>.json > vertice.
- * - Card do caderno (04): texto do frontmatter "textos.<lang>" ou, na falta dele,
+ * - Destaque: campo "destaque" do frontmatter. É o conteúdo do monitor (03) e usa textos.<lang>.json > vertice.
+ * - Card do caderno (02): texto do frontmatter "textos.<lang>" ou, na falta dele,
  *   textos.<lang>.json > projetos.itens[id = "projeto-" + slug]. Sem nenhum dos dois, a build falha.
  * - Stack, período e links sempre vêm do frontmatter.
  */

@@ -207,7 +207,7 @@ export const textosSchema = z.strictObject({
     atalho: z.strictObject({ certificacoes: texto, volei: texto, games: texto }),
   }),
 
-  /* 01 · Monitor (#vertice) */
+  /* 03 · Monitor (#vertice) */
   vertice: z.strictObject({
     nome: texto,
     resumo: texto,
@@ -231,10 +231,10 @@ export const textosSchema = z.strictObject({
     origemLink: texto,
   }),
 
-  /* 02 · Porta-retrato (#sobre) */
+  /* 01 · Porta-retrato (#sobre) */
   sobre: z.strictObject({ p1: texto, p2: texto, p3: texto }),
 
-  /* 03 · Mural (#experiencia) */
+  /* 04 · Mural (#experiencia) */
   experiencia: z.strictObject({
     rotuloAprendizado: texto,
     itens: z
@@ -262,7 +262,7 @@ export const textosSchema = z.strictObject({
       .min(1),
   }),
 
-  /* 04 · Caderno (#projetos) */
+  /* 02 · Caderno (#projetos) */
   projetos: z.strictObject({
     rotuloPapel: texto,
     itens: z.array(

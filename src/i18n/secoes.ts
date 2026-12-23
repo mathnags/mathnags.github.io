@@ -18,10 +18,10 @@ type DefinicaoSecao = {
 
 export const SECOES = [
   { id: 'ficha', capitulo: null, chaveTextos: 'hero', chaveNav: null },
-  { id: 'vertice', capitulo: 1, chaveTextos: 'vertice', chaveNav: 'vertice' },
-  { id: 'sobre', capitulo: 2, chaveTextos: 'sobre', chaveNav: 'sobre' },
-  { id: 'experiencia', capitulo: 3, chaveTextos: 'experiencia', chaveNav: 'experiencia' },
-  { id: 'projetos', capitulo: 4, chaveTextos: 'projetos', chaveNav: 'projetos' },
+  { id: 'sobre', capitulo: 1, chaveTextos: 'sobre', chaveNav: 'sobre' },
+  { id: 'projetos', capitulo: 2, chaveTextos: 'projetos', chaveNav: 'projetos' },
+  { id: 'vertice', capitulo: 3, chaveTextos: 'vertice', chaveNav: 'vertice' },
+  { id: 'experiencia', capitulo: 4, chaveTextos: 'experiencia', chaveNav: 'experiencia' },
   { id: 'habilidades', capitulo: 5, chaveTextos: 'habilidades', chaveNav: 'habilidades' },
   { id: 'formacao', capitulo: 6, chaveTextos: 'formacao', chaveNav: 'formacao' },
   { id: 'alem', capitulo: 7, chaveTextos: 'alem', chaveNav: 'alem' },

@@ -1,6 +1,6 @@
 ---
 /**
- * 01 · O monitor · Projeto Vértice (#vertice), organizado como o "SO" do monitor (design 12.13.1): ícones de pasta e
+ * 03 · O monitor · Projeto Vértice (#vertice), organizado como o "SO" do monitor (design 12.13.1): ícones de pasta e
  * arquivo, uma janela por vez e barra de tarefas. Cada arquivo é um <article> com id próprio. No modo recrutador e sem JS
  * os ícones somem e os <article>s aparecem em sequência, como subseções normais.
  */
@@ -46,12 +46,6 @@ const nomeDe = (id: string) => arquivos.find((a) => a.id === id)!.nome;
     <DualLabel nivel="h2" {...rotulo} />
     <div class="so" role="region" aria-label={so.rotulo} data-so>
       <div class="so-area">
-        <svg class="so-papel" viewBox="0 0 200 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-          <path d="M8 62H64L94 62L126 22H192" fill="none" stroke="var(--text-muted)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"></path>
-          <path d="M94 62L126 22H192" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
-          <circle cx="94" cy="62" r="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"></circle>
-          <circle cx="192" cy="22" r="4.5" fill="var(--accent)"></circle>
-        </svg>
         <ul class="so-icones">
           {
             arquivos.map((a) => (

@@ -61,6 +61,16 @@ export default defineConfig({
       fallbacks: fallbackMono,
     },
     {
+      // Só o nome na parede ("letra de videogame").
+      provider: fontProviders.fontsource(),
+      name: 'Pixelify Sans',
+      cssVariable: '--font-pixel',
+      weights: [700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: fallbackMono,
+    },
+    {
       provider: fontProviders.fontsource(),
       name: 'Patrick Hand',
       cssVariable: '--font-hand',

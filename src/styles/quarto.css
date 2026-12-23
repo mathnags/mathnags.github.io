@@ -32,7 +32,7 @@
     display: none;
   }
 
-  /* Rótulo duplo no quarto: "03 · O mural" em mono pequeno e o nome comum em destaque */
+  /* Rótulo duplo no quarto: "04 · O mural" em mono pequeno e o nome comum em destaque */
   html[data-modo='quarto'] .dual .cap,
   html[data-modo='quarto'] .dual .tema {
     display: inline;
@@ -344,8 +344,7 @@
 
   .parede-nome {
     color: var(--text);
-    font: 800 2rem/1.05 var(--ff-display);
-    letter-spacing: -0.01em;
+    font: 700 2rem/1.05 var(--font-pixel);
   }
 
   .parede-dir {
@@ -461,23 +460,11 @@
   .carregando-barra::after {
     content: '';
     position: absolute;
-    inset: 0 auto 0 0;
-    width: 40%;
+    inset: 0;
     background: var(--accent);
-    border-radius: inherit;
-    animation: carregando-barra 1.1s var(--ease-std) infinite;
-  }
-
-  @keyframes carregando-barra {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(260%); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .carregando-barra::after {
-      animation: none;
-      width: 100%;
-    }
+    transform: scaleX(var(--progresso, 0));
+    transform-origin: left;
+    transition: transform 160ms linear;
   }
 
   .erro-cena {
@@ -822,15 +809,15 @@
 
   .em-3d .parede {
     position: absolute;
-    left: 0;
-    top: 0;
+    inset: 0 0 auto;
+    justify-items: center;
     gap: 6px;
     white-space: nowrap;
     user-select: text;
   }
 
   .em-3d .parede-nome {
-    font-size: 44px;
+    font-size: 56px;
   }
 
   .em-3d .parede-dir {
@@ -1186,29 +1173,15 @@
     display: block;
     height: 100%;
     background: var(--accent);
+    transform: scaleX(var(--progresso, 0)); /* bytes já baixados do quarto (carga.ts) */
     transform-origin: left;
-    animation: intro-enche 200ms linear 240ms both;
+    transition: transform 160ms linear;
   }
 
-  /* Cena ainda não pronta no fim da execução: a barra segue indeterminada e a linha de resultado espera */
+  /* Cena ainda não pronta no fim da execução: a linha de resultado espera */
   html[data-intro-espera] .intro,
   html[data-intro-espera] .intro * {
     animation-play-state: paused;
-  }
-
-  html[data-intro-espera] .intro-trilho::after {
-    animation-play-state: paused;
-  }
-
-  html[data-intro-espera] .intro-trilho::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 35%;
-    background: var(--accent);
-    border-radius: inherit;
-    animation: carregando-barra 1.1s var(--ease-std) infinite;
-    animation-play-state: running;
   }
 
   .intro-exec-txt { color: var(--text-muted); font-size: 13px; }
@@ -1241,7 +1214,6 @@
   }
   @keyframes intro-sai { to { opacity: 0; } }
   @keyframes intro-aparece { from { opacity: 0; } }
-  @keyframes intro-enche { from { transform: scaleX(0); } }
   @keyframes intro-linha {
     from { opacity: 0; clip-path: inset(0 100% 0 0); }
     to { opacity: 1; clip-path: inset(0); }

@@ -771,9 +771,8 @@ main:focus {
     height: 100%;
     min-height: 340px;
     overflow: hidden;
-    background-color: var(--bg);
-    background-image: radial-gradient(var(--border) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background: var(--so-papel) center bottom / cover;
+    image-rendering: pixelated;
   }
 
   html[data-modo='quarto'] .so-area {
@@ -782,17 +781,6 @@ main:focus {
     display: block;
     padding: var(--space-5);
     overflow: auto;
-  }
-
-  /* Decorativo e, no desktop, ficava cortado atrás da janela do arquivo: escondido (a tela 3D já traz a curva). */
-  html[data-modo='quarto'] .so-papel {
-    display: none;
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: min(70%, 520px);
-    height: auto;
-    pointer-events: none;
   }
 
   html[data-modo='quarto'] .so-icones {
@@ -841,6 +829,13 @@ main:focus {
   .so-ico {
     width: 48px;
     height: 40px;
+  }
+
+  /* O nome fica sobre o papel de parede: fundo próprio para o contraste */
+  html[data-modo='quarto'] .so-nome {
+    background: var(--surface);
+    box-shadow: 0 0 0 3px var(--surface); /* folga sem estreitar o texto */
+    border-radius: 1px;
   }
 
   .so-nome .icone {
@@ -982,11 +977,6 @@ main:focus {
 
     html[data-modo='quarto'] .so-icone {
       min-height: 96px;
-    }
-
-    /* A curva decorativa ficaria presa ao canto da área rolável e cruzaria os ícones: só existe na tela cheia. */
-    html[data-modo='quarto'] .so-papel {
-      display: none;
     }
 
     /* A área rola: o esmaecido na base mostra que há mais ícones, em vez de parecer um corte (o padding de 24 px o compensa no fim). */

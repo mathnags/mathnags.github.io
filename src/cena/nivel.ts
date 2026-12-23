@@ -1,7 +1,7 @@
 /**
  * Níveis de qualidade e queda automática (docs/design.md 13.9).
- * Completo: pixelRatio min(dpr, 2), antialias, sombras PCF 1024. Leve: pixelRatio min(dpr, 1,5), sem antialias, sem sombras
- * (decalque de sol + sombras de contato).
+ * Completo: pixelRatio min(dpr, 2), texturas de 4096 px. Leve: pixelRatio min(dpr, 1,5), texturas de
+ * 2048 px e sem animações de ambiente.
  */
 export type Nivel = 'completo' | 'leve';
 
@@ -24,11 +24,11 @@ export function escolherNivel(compacta: boolean): Nivel {
 
 export const pixelRatioDe = (nivel: Nivel) => Math.min(devicePixelRatio || 1, nivel === 'leve' ? 1.5 : 2);
 
-export type Queda = 'ok' | 'pixel' | 'sombra' | 'lento';
+export type Queda = 'ok' | 'pixel' | 'minimo' | 'lento';
 
 /**
  * Queda automática: durante cada voo a média dos quadros é medida. Acima de 24 ms no 1º voo, pixelRatio vai para 1; se no
- * voo seguinte ainda passar, as sombras desligam e o decalque liga; se no seguinte passar de 40 ms, a cena é considerada
+ * voo seguinte ainda passar, cai para 0,75 e o ambiente para; se no seguinte passar de 40 ms, a cena é considerada
  * lenta demais e o site cai no modo recrutador. Cada etapa vale pelo resto da sessão.
  */
 export class MonitorQuadros {
@@ -59,7 +59,7 @@ export class MonitorQuadros {
     }
     if (this.etapa === 1 && media > 24) {
       this.etapa = 2;
-      return 'sombra';
+      return 'minimo';
     }
     if (this.etapa === 2 && media > 40) {
       this.etapa = 3;

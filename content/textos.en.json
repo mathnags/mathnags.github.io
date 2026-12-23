@@ -88,7 +88,7 @@
       "monitor": { "tema": "The monitor", "comum": "Vértice project", "legenda": "What I'm building right now." },
       "porta-retrato": { "tema": "The photo frame", "comum": "About me", "legenda": "Who I am and where I come from." },
       "mural": { "tema": "The corkboard", "comum": "Experience", "legenda": "Where I've worked: KPMG, Salesforce and Cushman & Wakefield." },
-      "caderno": { "tema": "The notebook", "comum": "Other projects", "legenda": "Academic projects from FIAP." },
+      "caderno": { "tema": "The notebook", "comum": "Academic projects", "legenda": "Academic projects from FIAP." },
       "caixa": { "tema": "The backpack", "comum": "Skills", "legenda": "What I use, and how well." },
       "estante": { "tema": "The bookshelf", "comum": "Education & certifications", "legenda": "What I've studied and what I'm studying now." },
       "lenco": { "tema": "The neckerchief", "comum": "Beyond work", "legenda": "Scouting, volleyball and gaming." },
@@ -341,7 +341,7 @@
       "lombadaExtra": "Spider-Man",
       "filmes": "I'm also a Spider-Man fan, both the movies and the games.",
       "origemVertice": "I've organized and played in tournaments with friends. That's where Vértice came from: before it was code, it was a problem I was solving by hand.",
-      "linkVertice": "01 · Vértice project"
+      "linkVertice": "03 · Vértice project"
     },
     "volei": {
       "tema": "The ball",

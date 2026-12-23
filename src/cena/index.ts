@@ -5,34 +5,23 @@
  * Renderização sob demanda: não há laço contínuo. invalidar() pede um requestAnimationFrame só enquanto houver voo,
  * paralaxe amortecendo, transição de luz, desenho da linha do monitor ou mudança de destaque. Parado = 0 quadros por segundo.
  */
-import { NeutralToneMapping, PCFShadowMap, PerspectiveCamera, SRGBColorSpace, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, Color, Mesh, type Texture } from 'three';
+import { Mesh, NoToneMapping, PerspectiveCamera, Raycaster, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import { CSS3DObject, CSS3DRenderer } from 'three/addons/renderers/CSS3DRenderer.js';
 import type { IdObjeto, V3 } from '../config/tipos';
 import type { configCliente } from '../config/quarto';
 import { compacto, type Rect } from './areas';
 import { EASE_CHEGADA, EASE_VOO, Piloto, aplicarPose, bezier, direcao, type Pose } from './camera';
-import { criarCasca } from './casca';
-import { criarDecoracao } from './decoracao';
 import { ceder } from './geo';
 import { Escolha } from './escolha';
-import { criarLuzes } from './luzes';
+import { Progresso, baixarLuz, baixarMalha, montarModelo, type Tema } from './modelo';
 import { MonitorQuadros, pixelRatioDe, type Nivel } from './nivel';
-import { criarCaderno } from './objetos/caderno';
-import { criarCaixa } from './objetos/caixa';
-import { criarCelular } from './objetos/celular';
-import { criarEstante } from './objetos/estante';
-import { criarLenco } from './objetos/lenco';
-import { criarMonitor } from './objetos/monitor';
-import { criarMural } from './objetos/mural';
-import { criarPortaRetrato } from './objetos/porta-retrato';
-import type { Clicavel } from './objetos/base';
-import { P } from './paleta';
 import { geralDe, poseDe as poseDeCtx, type Ctx } from './poses';
 import { Projecao, type AnotacaoProj, type MarcadorProj } from './projecao';
-import { carregarFontes, carregarKanagawa, criarTelaMonitor, texturaFolha, texturaTelaVertical, texturaCaderno, texturaCrachas, texturaEtiquetasMochila, texturaCelular, texturaCeu, texturaAnelRgb, texturaFumaca, texturaJanelasCidade, texturaLombadas, texturaBola, texturaRotulo, texturaSombraContato } from './texturas';
+import { carregarFontes, carregarPapeis, criarTelaMonitor, texturaCelular, texturaFumaca, texturaRotulo } from './texturas';
+import { criarVivo } from './vivo';
 
-/** crachas: nomes das empresas (de textos.*.json, serializados pela página) para os crachás do mural. */
-export type CfgCliente = ReturnType<typeof configCliente> & { crachas?: string[]; mensagem?: string };
+/** mensagem: título do post-it de contato (textos.*.json), que aparece na tela do celular. */
+export type CfgCliente = ReturnType<typeof configCliente> & { mensagem?: string };
 export type { Nivel } from './nivel';
 export { escolherNivel } from './nivel';
 export type { Rect } from './areas';
@@ -52,6 +41,8 @@ export interface OpcoesCena {
   aoHover: (id: IdObjeto | null) => void;
   /** Clique no objeto 3D = link.click(). */
   aoClicar: (id: IdObjeto) => void;
+  /** Bytes baixados do modelo e das texturas, de 0 a 1. */
+  aoProgresso?: (p: number) => void;
   /** Contexto perdido sem restauração em 2 s, ou quadros lentos demais mesmo depois das quedas. */
   aoFalha: (motivo: 'contexto' | 'lento') => void;
 }
@@ -90,8 +81,7 @@ const EASE_STD = bezier(0.4, 0, 0.2, 1);
 export async function iniciar(o: OpcoesCena): Promise<Cena> {
   const { cfg, palco, canvas } = o;
   const html = document.documentElement;
-  let leve = o.nivel === 'leve';
-  let sombra = !leve;
+  const leve = o.nivel === 'leve';
 
   /* ---------- Renderizadores ---------- */
   // Sem GPU de verdade (renderizador por software), o contexto é recusado: iniciar() lança Error('sem-webgl') e carga.ts cai no modo recrutador.
@@ -100,7 +90,7 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
   const erro = console.error;
   console.error = () => {};
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: !leve, alpha: true, powerPreference: leve ? 'low-power' : 'high-performance', failIfMajorPerformanceCaveat: true });
+    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true, powerPreference: leve ? 'low-power' : 'high-performance', failIfMajorPerformanceCaveat: true });
   } catch {
     throw new Error('sem-webgl');
   } finally {
@@ -108,73 +98,48 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
   }
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = SRGBColorSpace;
-  renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1;
+  renderer.toneMapping = NoToneMapping; // a curva de cor já vem gravada nas texturas
   renderer.setPixelRatio(pixelRatioDe(o.nivel));
-  renderer.shadowMap.enabled = sombra;
-  renderer.shadowMap.type = PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false;
 
   const dim = () => ({ L: palco.clientWidth, A: palco.clientHeight });
   let { L, A } = dim();
   if (!L || !A) ({ L, A } = { L: innerWidth, A: innerHeight });
   renderer.setSize(L, A, false);
 
-  /* ---------- Texturas e montagem fatiada: casca → móveis → clicáveis → texturas (nenhuma tarefa > 50 ms) ---------- */
-  // O único arquivo de imagem da cena (quadro da parede) começa a baixar já, junto das fontes.
-  const kanagawaPronta = carregarKanagawa();
-  await carregarFontes();
-  // Uma textura por tarefa: cada desenho em canvas 2D fica bem abaixo de 50 ms.
-  const fatiar = async <T>(f: () => T): Promise<T> => {
-    const r = f();
-    await ceder();
-    return r;
-  };
-  const texCeuDia = await fatiar(() => texturaCeu(false));
-  const texCeuNoite = await fatiar(() => texturaCeu(true));
-  const tela = await fatiar(() => criarTelaMonitor(leve));
-  const telaVertical = await fatiar(texturaTelaVertical);
-  const folha = await fatiar(texturaFolha);
-  const kanagawa = await kanagawaPronta;
-  const bola = await fatiar(texturaBola);
-  const lombadas = await fatiar(texturaLombadas);
-  const sombraContato = await fatiar(texturaSombraContato);
-  const paginas = await fatiar(texturaCaderno);
-  const crachas = await fatiar(() => texturaCrachas(cfg.crachas ?? []));
-  const etiquetas = await fatiar(texturaEtiquetasMochila);
-  const celular = await fatiar(() => texturaCelular(cfg.mensagem ?? ''));
-  const janelasCidade = await fatiar(texturaJanelasCidade);
-  const fumaca = await fatiar(texturaFumaca);
-  const anelRgb = await fatiar(texturaAnelRgb);
-  const rotulo = texturaRotulo();
-  const texturas: Texture[] = [texCeuDia, texCeuNoite, bola, lombadas, sombraContato, paginas, crachas, etiquetas, celular, tela.textura];
+  /* ---------- Tema (dia = 0, noite = 1) e download: a malha e só a luz do tema em uso ---------- */
+  const sistemaEscuro = matchMedia('(prefers-color-scheme: dark)');
+  const escuroAgora = () => (html.dataset.theme ? html.dataset.theme === 'dark' : sistemaEscuro.matches);
+  const temaDe = (t: number): Tema => (t >= 0.5 ? 'noite' : 'dia');
+  let tAtual = escuroAgora() ? 1 : 0;
+  // Placas sem textura de 4096 px usam a versão menor.
+  const texLeve = leve || renderer.capabilities.maxTextureSize < 4096;
+  const prog = new Progresso((p) => o.aoProgresso?.(p));
+  const [partes, luz, papeis] = await Promise.all([baixarMalha(prog), baixarLuz(temaDe(tAtual), texLeve, prog), carregarPapeis(), carregarFontes()]).catch((e: unknown) => {
+    renderer.dispose();
+    throw e;
+  });
 
   const cena = new Scene();
-  cena.add(criarCasca(sombra));
+  const modelo = montarModelo(partes, cfg.objetos);
+  cena.add(modelo.grupo);
   await ceder();
-  const dec = await criarDecoracao({ sombra, leve, ceuDia: texCeuDia, kanagawa, telaVertical, folha, bola, lombadas, sombraContato, janelasCidade, fumaca, anelRgb, rotulo });
-  texturas.push(...dec.texturasExtras);
-  cena.add(dec.grupo);
-  await ceder();
-
-  const c = (id: IdObjeto) => cfg.objetos.find((x) => x.id === id)!.caixa;
-  const clicaveis: Clicavel[] = [];
-  for (const fazer of [
-    () => criarMonitor(c('monitor'), sombra, tela),
-    () => criarPortaRetrato(c('porta-retrato'), sombra),
-    () => criarMural(c('mural'), sombra, crachas, cfg.crachas?.length ?? 0),
-    () => criarCaderno(c('caderno'), sombra, paginas),
-    () => criarCaixa(c('caixa'), sombra, etiquetas),
-    () => criarEstante(c('estante'), sombra),
-    () => criarLenco(c('lenco'), sombra),
-    () => criarCelular(c('envelope'), sombra, celular),
-  ]) {
-    clicaveis.push(fazer());
-    await ceder();
-  }
-  for (const k of clicaveis) cena.add(k.grupo);
+  const { clicaveis } = modelo;
   const porIdClicavel = new Map(clicaveis.map((k) => [k.id, k]));
-  const luzes = criarLuzes(cena, sombra);
+  const tela = criarTelaMonitor(leve, papeis);
+  const vivo = criarVivo({ tela, celular: texturaCelular(cfg.mensagem ?? ''), fumaca: texturaFumaca(), rotulo: texturaRotulo() });
+  cena.add(vivo.grupo);
+  // As telas sobem junto com o aparelho no destaque.
+  porIdClicavel.get('monitor')?.grupo.add(vivo.monitor);
+  porIdClicavel.get('envelope')?.grupo.add(vivo.celular);
+  await ceder();
+  const temLuz = new Set<Tema>();
+  const receberLuz = (tema: Tema, l: typeof luz) => {
+    modelo.definirLuz(tema, l);
+    vivo.definirCidade(tema, l);
+    for (const t of Object.values(l)) renderer.initTexture(t);
+    temLuz.add(tema);
+  };
+  receberLuz(temaDe(tAtual), luz);
 
   // Calibração (só no dev): alvos, focos, janelas e âncoras; não entra na build de produção.
   if (import.meta.env.DEV && html.dataset.calibrar && html.dataset.calibrar !== 'og') void import('./calibrar').then((m) => m.aplicarCalibracao(cena, cfg));
@@ -222,8 +187,8 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
       const [ax, ay, az] = cfg.paredeNome.ancora;
       const px = cfg.paredeNome.pxPorMetro;
       objBloco.scale.setScalar(1 / px);
-      // O canto superior esquerdo do bloco fica na âncora; o centro do elemento é o ponto do objeto.
-      objBloco.position.set(ax + b.offsetWidth / 2 / px, ay - b.offsetHeight / 2 / px, az);
+      // O meio do topo do bloco fica na âncora; o centro do elemento é o ponto do objeto.
+      objBloco.position.set(ax, ay - b.offsetHeight / 2 / px, az);
       cena3d.add(objBloco);
       css3d.setSize(L, A);
     } else if (!ligar && objBloco && lugarBloco) {
@@ -256,27 +221,19 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
     return { ...fim, pos: fim.alvo.clone().addScaledVector(direcao(geralDe(cfg, L, A).az + 8, geralDe(cfg, L, A).el), d), alvo: fim.alvo.clone() };
   }
 
-  /* ---------- Tema (dia = 0, noite = 1) ---------- */
-  const sistemaEscuro = matchMedia('(prefers-color-scheme: dark)');
-  const escuroAgora = () => (html.dataset.theme ? html.dataset.theme === 'dark' : sistemaEscuro.matches);
-  let tAtual = escuroAgora() ? 1 : 0;
+  /* ---------- Transição de tema ---------- */
   let tAlvo = tAtual;
   let tInicio = 0;
   let tDe = tAtual;
   let escuroMapa: boolean | null = null;
 
   const aplicarTema = (t: number) => {
-    luzes.aplicar(t);
-    dec.lampada.color.set(P.lampadaApagada).lerp(new Color(P.lampadaAcesa), t);
-    dec.feixe.visible = t < 0.5;
-    dec.decalqueMat.opacity = lerp(0.35, 0.12, t);
-    dec.decalqueMat.color.set(P.sol).lerp(new Color(P.luaSol), t);
+    modelo.aplicar(t);
+    vivo.aplicar(t);
     const noite = t >= 0.5;
     if (escuroMapa !== noite) {
       escuroMapa = noite;
-      dec.ceu.map = noite ? texCeuNoite : texCeuDia;
-      dec.definirNoite(noite, pronto && !o.reduz());
-      tela.desenhar(noite, linhaProgresso());
+      tela.desenhar(noite);
     }
   };
 
@@ -294,9 +251,6 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
   const lift = new Map<IdObjeto, number>(clicaveis.map((k) => [k.id, 0]));
   let pulsoId: IdObjeto | null = null;
   let pulsoInicio = 0;
-  let linhaInicio = -1;
-  let linhaFeita = false;
-  const linhaProgresso = () => (linhaInicio < 0 ? 1 : Math.min(1, (performance.now() - linhaInicio) / 700));
 
   const pararGlint = () => {
     rodadasFeitas = 3;
@@ -315,11 +269,6 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
     if (destaqueId === id) return;
     destaqueId = id;
     if (id) pararGlint();
-    // 1º hover ou foco do monitor: a linha se desenha em 700 ms (nível completo e sem movimento reduzido).
-    if (id === 'monitor' && !linhaFeita && !leve && !o.reduz()) {
-      linhaFeita = true;
-      linhaInicio = performance.now();
-    }
     invalidar();
   };
 
@@ -339,7 +288,7 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
   let pausado = false;
   let destruida = false;
   let pronto = false;
-  // Animações de ambiente (vapor, cursor, chuva, RGB) só começam no tempo ocioso depois da 1ª pintura, para não somar ao TBT.
+  // Animações de ambiente (vapor) só começam no tempo ocioso depois da 1ª pintura, para não somar ao TBT.
   let ambienteLigado = false;
   const monitor = new MonitorQuadros();
 
@@ -416,19 +365,10 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
         if (agora - rodadaInicio < ordem.length * 700 + 600) ativo = true;
       }
       const e = Math.max(lerp(repouso, 0.12, v), pulso);
-      for (const m of cl.materiais) m.emissive.set(P.brilho).multiplyScalar(e);
+      cl.brilho(e);
       const op = 0.9 * v;
-      (cl.contorno.material as { opacity: number }).opacity = op;
-      cl.contorno.visible = op > 0.01;
-    }
-
-    // Desenho da linha do monitor (700 ms)
-    if (linhaInicio >= 0 && linhaProgresso() < 1) {
-      tela.desenhar(escuroMapa === true, linhaProgresso());
-      ativo = true;
-    } else if (linhaInicio >= 0) {
-      tela.desenhar(escuroMapa === true, 1);
-      linhaInicio = -1;
+      cl.contorno.material.opacity = op;
+      cl.contorno.visible = op > 0.01 && !emVista;
     }
 
     // Paralaxe: amortecimento exponencial, para quando |meta − atual| < 0,0005 rad.
@@ -444,9 +384,8 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
       if (longe) ativo = true;
     }
 
-    // Ambiente (vapor, cursor, chuva, janelas): só na visão geral e com a aba visível, a ~20 quadros/s; o balanço da planta é fluido.
-    if (dec.balancar(agora)) ativo = true;
-    const amb = dec.animar(agora, ambienteLigado && visaoGeral && !o.reduz() && !document.hidden);
+    // Ambiente (vapor): só na visão geral e com a aba visível, a ~20 quadros/s.
+    const amb = vivo.animar(agora, ambienteLigado && !leve && visaoGeral && !o.reduz() && !document.hidden);
     if (amb && !ativo && agora - ultimoAmb < 45) {
       raf = requestAnimationFrame(quadro);
       return;
@@ -464,12 +403,6 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
   };
 
   /* ---------- Voos ---------- */
-  const mostraOcultaveis = (id: IdObjeto, oculta: boolean) => {
-    const cl = porIdClicavel.get(id);
-    // Na folha inferior do mobile não há moldura HTML sobre o objeto: ele fica inteiro na cena.
-    if (cl) for (const x of cl.ocultaveis) x.visible = !(oculta && !compacto(L, A));
-  };
-
   async function irPara(alvo: 'geral' | IdObjeto | number, opcoes: OpcoesVoo = {}): Promise<boolean> {
     // O passo 0 do tour É a visão geral.
     const ctx: Ctx = typeof alvo === 'number' ? (alvo <= 0 ? { k: 'geral' } : { k: 'tour', n: alvo }) : alvo === 'geral' ? { k: 'geral' } : { k: 'vista', id: alvo };
@@ -480,7 +413,6 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
     }
     if (ctx.k === 'vista') {
       if (atual.k !== 'vista') origem = atual;
-      else mostraOcultaveis(atual.id, false);
       emVista = true;
       par = { az: 0, el: 0 };
       parMeta = { az: 0, el: 0 };
@@ -488,10 +420,7 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
     }
     atual = ctx;
     const pose = poseDe(ctx);
-    const abrir = () => {
-      if (ctx.k === 'vista') mostraOcultaveis(ctx.id, true);
-      opcoes.em75?.();
-    };
+    const abrir = () => opcoes.em75?.();
     if (opcoes.animar === false || o.reduz() || !pronto) {
       piloto.cortar(pose);
       abrir();
@@ -517,7 +446,6 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
 
   async function voltar(opcoes: { animar?: boolean } = {}): Promise<boolean> {
     if (atual.k !== 'vista') return true;
-    mostraOcultaveis(atual.id, false);
     const para = origem;
     atual = para;
     emVista = false;
@@ -547,17 +475,10 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
     if (q === 'pixel') {
       renderer.setPixelRatio(1);
       renderer.setSize(L, A, false);
-    } else if (q === 'sombra' && sombra) {
-      sombra = false;
-      leve = true;
-      dec.modoLeve();
-      renderer.shadowMap.enabled = false;
-      luzes.sol.castShadow = false;
-      dec.leveGrupo.visible = true;
-      cena.traverse((n) => {
-        const m = (n as Mesh).material;
-        for (const x of Array.isArray(m) ? m : m ? [m] : []) x.needsUpdate = true;
-      });
+    } else if (q === 'minimo') {
+      ambienteLigado = false;
+      renderer.setPixelRatio(0.75);
+      renderer.setSize(L, A, false);
     } else if (q === 'lento') {
       o.aoFalha('lento');
     }
@@ -605,9 +526,9 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
     requestAnimationFrame(() => {
       pendenteRaio = false;
       const id = escolha.em(camera, ultimoPonteiro.x, ultimoPonteiro.y, L, A);
-      // Rótulo do relógio (hover) e balanço da planta (ponteiro perto).
+      // Rótulo do relógio (hover).
       raioPonteiro.setFromCamera(ndc.set((ultimoPonteiro.x / L) * 2 - 1, -(ultimoPonteiro.y / A) * 2 + 1), camera);
-      if (dec.ponteiro(raioPonteiro.ray, performance.now(), o.reduz())) invalidar();
+      if (vivo.ponteiro(raioPonteiro.ray)) invalidar();
       if (id === hoverRaio) return;
       hoverRaio = id;
       canvas.style.cursor = id ? 'pointer' : '';
@@ -616,7 +537,7 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
     });
   };
   const aoSair = () => {
-    if (dec.ponteiro(null, 0, true)) invalidar();
+    if (vivo.ponteiro(null)) invalidar();
     parMeta = { az: 0, el: 0 };
     if (paralaxeAtiva()) invalidar();
     if (hoverRaio) {
@@ -648,8 +569,24 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
   document.addEventListener('mouseleave', aoSair);
 
   /* ---------- Tema pelo <html data-theme> e pelo sistema ---------- */
+  const baixando = new Set<Tema>();
   const mudouTema = () => {
     const alvoT = escuroAgora() ? 1 : 0;
+    if (!temLuz.has(temaDe(alvoT))) {
+      // Primeira troca: a luz do outro tema chega antes da transição. Falhou = o quarto fica como está, e a próxima troca tenta de novo.
+      const tema = temaDe(alvoT);
+      if (baixando.has(tema)) return;
+      baixando.add(tema);
+      void baixarLuz(tema, texLeve, new Progresso(() => {}))
+        .then((l) => {
+          if (destruida) return;
+          receberLuz(tema, l);
+          mudouTema();
+        })
+        .catch(() => {})
+        .finally(() => baixando.delete(tema));
+      return;
+    }
     if (alvoT === tAlvo) return;
     tAlvo = alvoT;
     if (o.reduz()) {
@@ -672,7 +609,7 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
       raf = 0;
       ultimo = 0;
     } else {
-      dec.atualizarRelogio();
+      vivo.atualizarRelogio();
       invalidar();
     }
   };
@@ -680,7 +617,7 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
   // Relógio de parede: os ponteiros andam uma vez por minuto (1 quadro), na virada do minuto.
   let temporizadorRelogio = 0;
   const tiquetaque = () => {
-    dec.atualizarRelogio();
+    vivo.atualizarRelogio();
     invalidar();
     temporizadorRelogio = window.setTimeout(tiquetaque, 60000 - (Date.now() % 60000) + 50);
   };
@@ -707,27 +644,10 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
   piloto.cortar(poseChegada());
   await ceder();
   await renderer.compileAsync(cena, camera);
-  // Envia cada textura à GPU numa tarefa própria: o 1º renderizar() não paga todos os uploads de uma vez.
-  for (const t of texturas) {
-    renderer.initTexture(t);
-    await ceder();
-  }
-  // Aquecimento: o envio das geometrias à GPU acontece no 1º desenho de cada malha; desenha-se uma parte por tarefa
-  // (canvas ainda oculto, sem sombra) para o 1º render completo não ser uma tarefa longa.
-  const partes = cena.children.flatMap((x) => (x === dec.grupo ? x.children : [x])).filter((x) => !(x as { isLight?: boolean }).isLight);
-  const visiveis = partes.map((x) => x.visible);
-  for (const x of partes) x.visible = false;
-  for (const [i, x] of partes.entries()) {
-    x.visible = visiveis[i];
-    renderer.render(cena, camera);
-    x.visible = false;
-    await ceder();
-  }
-  partes.forEach((x, i) => (x.visible = visiveis[i]));
-  if (sombra) renderer.shadowMap.needsUpdate = true;
   pronto = true;
   refazerBase();
   renderizar();
+  mudouTema(); // o tema pode ter mudado durante o download
   const ocioso = (f: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 1500));
   ocioso(() => {
     ambienteLigado = true;
@@ -753,14 +673,9 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
     canvas.removeEventListener('pointerup', aoLevantar);
     piloto.cancelar();
     escolha.dispose();
-    dec.dispose();
     cena.traverse((n) => {
-      const m = n as Mesh;
-      if (!m.isMesh) return;
-      m.geometry.dispose();
-      for (const x of Array.isArray(m.material) ? m.material : [m.material]) x.dispose();
+      if (n instanceof Mesh) n.geometry.dispose();
     });
-    for (const t of texturas) t.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }
