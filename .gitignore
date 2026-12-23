@@ -15,3 +15,6 @@ Thumbs.db
 
 # materiais brutos privados (ficam só local)
 content/fonte/
+
+# Texturas e gravacoes pesadas do Blender (so na maquina)
+blender/local/
