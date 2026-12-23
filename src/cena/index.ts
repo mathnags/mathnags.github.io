@@ -17,7 +17,7 @@ import { Progresso, baixarLuz, baixarMalha, montarModelo, type Tema } from './mo
 import { MonitorQuadros, pixelRatioDe, type Nivel } from './nivel';
 import { geralDe, poseDe as poseDeCtx, type Ctx } from './poses';
 import { Projecao, type AnotacaoProj, type MarcadorProj } from './projecao';
-import { carregarFontes, carregarPapeis, criarTelaMonitor, texturaCelular, texturaFumaca, texturaRotulo } from './texturas';
+import { carregarFontes, carregarImagens, criarTelaMonitor, texturaCelular, texturaFumaca, texturaRotulo } from './texturas';
 import { criarVivo } from './vivo';
 
 /** mensagem: título do post-it de contato (textos.*.json), que aparece na tela do celular. */
@@ -114,7 +114,7 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
   // Placas sem textura de 4096 px usam a versão menor.
   const texLeve = leve || renderer.capabilities.maxTextureSize < 4096;
   const prog = new Progresso((p) => o.aoProgresso?.(p));
-  const [partes, luz, papeis] = await Promise.all([baixarMalha(prog), baixarLuz(temaDe(tAtual), texLeve, prog), carregarPapeis(), carregarFontes()]).catch((e: unknown) => {
+  const [partes, luz, imagens] = await Promise.all([baixarMalha(prog), baixarLuz(temaDe(tAtual), texLeve, prog), carregarImagens(), carregarFontes()]).catch((e: unknown) => {
     renderer.dispose();
     throw e;
   });
@@ -125,12 +125,13 @@ export async function iniciar(o: OpcoesCena): Promise<Cena> {
   await ceder();
   const { clicaveis } = modelo;
   const porIdClicavel = new Map(clicaveis.map((k) => [k.id, k]));
-  const tela = criarTelaMonitor(leve, papeis);
-  const vivo = criarVivo({ tela, celular: texturaCelular(cfg.mensagem ?? ''), fumaca: texturaFumaca(), rotulo: texturaRotulo() });
+  const tela = criarTelaMonitor(leve, imagens.papeis);
+  const vivo = criarVivo({ tela, retrato: imagens.retrato, celular: texturaCelular(cfg.mensagem ?? ''), fumaca: texturaFumaca(), rotulo: texturaRotulo() });
   cena.add(vivo.grupo);
   // As telas sobem junto com o aparelho no destaque.
   porIdClicavel.get('monitor')?.grupo.add(vivo.monitor);
   porIdClicavel.get('envelope')?.grupo.add(vivo.celular);
+  porIdClicavel.get('porta-retrato')?.grupo.add(vivo.retrato);
   await ceder();
   const temLuz = new Set<Tema>();
   const receberLuz = (tema: Tema, l: typeof luz) => {

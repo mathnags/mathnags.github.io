@@ -1,5 +1,5 @@
 /**
- * O que muda no quarto e por isso não vem gravado na textura: vista da janela, tela do monitor e do celular, relógio (hora de São Paulo)
+ * O que muda no quarto e por isso não vem gravado na textura: vista da janela, tela do monitor e do celular, foto do porta-retrato, relógio (hora de São Paulo)
  * e vapor da caneca.
  */
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Sphere, Sprite, SpriteMaterial, Vector3, type Ray, type Texture } from 'three';
@@ -13,7 +13,7 @@ const VAPOR: V3 = [1.62, 0.87, 0.26];
 /** Área visível da tela do monitor (blender/quarto.py: monitor(0.78, 0.455, 'tela', (1.1, 1.22, 0.3))). */
 const TELA = { l: 0.764, a: 0.433, p: [1.1, 1.223, 0.3096] as V3 };
 
-export function criarVivo(o: { tela: TelaMonitor; celular: Texture; fumaca: Texture; rotulo: ReturnType<typeof texturaRotulo> }) {
+export function criarVivo(o: { tela: TelaMonitor; retrato: Texture; celular: Texture; fumaca: Texture; rotulo: ReturnType<typeof texturaRotulo> }) {
   const g = new Group();
   const plano = (l: number, a: number, map: Texture | null) => new Mesh(new PlaneGeometry(l, a), new MeshBasicMaterial({ map, toneMapped: false }));
 
@@ -36,6 +36,12 @@ export function criarVivo(o: { tela: TelaMonitor; celular: Texture; fumaca: Text
   const celular = plano(0.0715, 0.156, o.celular);
   celular.rotation.set(-Math.PI / 2, 0, 0.2);
   celular.position.set(1.84, 0.7695, 0.6);
+
+  // Foto do porta-retrato: mesma posição e inclinação da moldura (blender/resto.py, pr_), logo à frente da silhueta gravada.
+  const retrato = plano(0.122, 0.165, o.retrato);
+  retrato.rotation.set(-0.14, Math.PI / 2 - 0.25, 0, 'YXZ');
+  retrato.position.set(0.2, 0.806, 2.22);
+  retrato.translateZ(0.0056);
 
   // Relógio
   const ponteiro = (comp: number, larg: number, z: number) => {
@@ -83,6 +89,7 @@ export function criarVivo(o: { tela: TelaMonitor; celular: Texture; fumaca: Text
     grupo: g,
     monitor,
     celular,
+    retrato,
     atualizarRelogio,
     definirCidade(tema: Tema, luz: Luz) {
       cidade[tema] = luz.cidade;
@@ -96,6 +103,7 @@ export function criarVivo(o: { tela: TelaMonitor; celular: Texture; fumaca: Text
       planoNoite.visible = t > 0;
       matNoite.opacity = t;
       for (const m of [maoHora, maoMinuto]) m.material.color.setHex(0x24262b).lerp(new Color(0x101116), t);
+      retrato.material.color.setHex(0xe9e4dc).lerp(new Color(0x7a6f6c), t); // a luz do quarto naquele canto
       forca = 1 - 0.65 * t;
       for (const v of vapor) v.material.color.set(t >= 0.5 ? 0xc9b8a4 : 0xffffff);
       passoVapor(0.8);

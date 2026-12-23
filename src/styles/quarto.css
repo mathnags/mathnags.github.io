@@ -803,6 +803,11 @@
     animation: bloco-entra 240ms var(--ease-std) backwards;
   }
 
+  /* Até o 1º quadro projetado, ele estaria solto no canto do palco, atrás do "Modo recrutador". */
+  .parede-bloco.em-3d:not([style*='matrix3d']) {
+    visibility: hidden;
+  }
+
   @keyframes bloco-entra {
     from { opacity: 0; }
   }

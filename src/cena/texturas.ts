@@ -2,9 +2,10 @@
  * Texturas de canvas (docs/design.md 13.8.5). Todas decorativas: repetem algo que já está no HTML e nunca são a única
  * fonte de um texto. Desenhadas depois de document.fonts.load() das fontes usadas, com colorSpace sRGB.
  */
-import { CanvasTexture, SRGBColorSpace } from 'three';
+import { CanvasTexture, SRGBColorSpace, Texture } from 'three';
 import papelDia from '../assets/quarto/papel-dia.png?url';
 import papelNoite from '../assets/quarto/papel-noite.png?url';
+import retratoUrl from '../assets/quarto/retrato.webp?url';
 import { P, css } from './paleta';
 
 const nova = (l: number, a: number) => {
@@ -67,15 +68,20 @@ export function texturaRotulo() {
 /* ---------- Tela do monitor: a área de trabalho do SO (Vertice.astro), com os mesmos ícones, nomes e papel de parede ---------- */
 type Papeis = { dia: HTMLImageElement; noite: HTMLImageElement };
 
-export async function carregarPapeis(): Promise<Papeis> {
+/** Papéis de parede do monitor e a foto do porta-retrato. */
+export async function carregarImagens(): Promise<{ papeis: Papeis; retrato: Texture }> {
   const um = async (src: string) => {
     const i = new Image();
     i.src = src;
     await i.decode();
     return i;
   };
-  const [dia, noite] = await Promise.all([um(papelDia), um(papelNoite)]);
-  return { dia, noite };
+  const [dia, noite, foto] = await Promise.all([um(papelDia), um(papelNoite), um(retratoUrl)]);
+  const retrato = new Texture(foto);
+  retrato.colorSpace = SRGBColorSpace;
+  retrato.anisotropy = 4;
+  retrato.needsUpdate = true;
+  return { papeis: { dia, noite }, retrato };
 }
 
 export interface TelaMonitor {
